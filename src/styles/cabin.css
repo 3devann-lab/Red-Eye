@@ -1,0 +1,960 @@
+.cabin {
+  --win-h: min(72vh, 760px);
+  --win-ar: 0.68;
+  --win-rk: 0.46;
+  --win-w: calc(var(--win-h) * var(--win-ar));
+  --win-r: calc(var(--win-w) * var(--win-rk));
+  --frame: calc(var(--win-w) * 0.1);
+  --sill: calc(var(--win-w) * 0.055);
+  --dim: 0.5;
+  --daylight: 0;
+  --frost: 0;
+  --reflect: 0;
+  --leak: 0;
+  --out-r: 20;
+  --out-g: 26;
+  --out-b: 48;
+  --wall-a: #d9d5cc;
+  --wall-b: #c3bfb5;
+  --wall-c: #8f8b83;
+  --dark-a: #070a14;
+  --dark-b: #04060d;
+  background: #07090f;
+  overflow: hidden;
+  cursor: default;
+}
+
+.cabin[data-aircraft="a320"] {
+  --win-ar: 0.7;
+  --win-rk: 0.36;
+  --win-h: min(68vh, 700px);
+  --wall-a: #d6d1c6;
+  --wall-b: #bfb9ad;
+  --wall-c: #8a857b;
+}
+
+.cabin[data-aircraft="b787"] {
+  --win-ar: 0.6;
+  --win-rk: 0.5;
+  --win-h: min(76vh, 800px);
+  --wall-a: #dfe0e2;
+  --wall-b: #c7c9cd;
+  --wall-c: #8d9097;
+  --dark-a: #0d0a22;
+  --dark-b: #070616;
+}
+
+.cabin[data-aircraft="a380"] {
+  --win-ar: 0.72;
+  --win-rk: 0.44;
+  --sill: calc(var(--win-w) * 0.075);
+  --wall-a: #ddd8ce;
+  --wall-b: #c8c2b6;
+  --wall-c: #918b80;
+}
+
+.cabin.lean {
+  --win-h: min(97vh, 1200px);
+  --frame: calc(var(--win-w) * 0.13);
+}
+
+.cabin-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 62% at 50% 47%, rgba(var(--out-r), var(--out-g), var(--out-b), calc(var(--daylight) * 0.32)), transparent 72%),
+    linear-gradient(90deg, var(--wall-c) 0%, var(--wall-b) 16%, var(--wall-a) 50%, var(--wall-b) 84%, var(--wall-c) 100%);
+}
+
+.wall-curve {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.05) 26%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.12) 78%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) calc(var(--win-w) * 2.3 - 2px), rgba(0, 0, 0, 0.07) calc(var(--win-w) * 2.3 - 2px), rgba(0, 0, 0, 0.07) calc(var(--win-w) * 2.3));
+  background-position: 0 0, calc(50% + var(--win-w) * 1.15) 0;
+}
+
+.bin-shadow {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 0;
+  height: 7.5vh;
+  border-radius: 0 0 50% 50% / 0 0 22% 22%;
+  background: linear-gradient(180deg, #4a4a50 0%, var(--wall-c) 55%, var(--wall-b) 88%, rgba(255, 255, 255, 0.55) 95%, var(--wall-c) 100%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.28),
+    0 22px 60px rgba(0, 0, 0, 0.22);
+}
+
+.cabin-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.cabin-mood {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(var(--mood, 236, 236, 246), 1), rgba(var(--mood, 236, 236, 246), 0.45) 70%);
+  opacity: var(--mood-a, 0);
+}
+
+.cabin-dark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--dark-a), var(--dark-b));
+  opacity: var(--dim);
+  z-index: 1;
+  pointer-events: none;
+  transition: background 2s;
+}
+
+.cabin-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 60% at 24% -6%, rgba(255, 196, 120, 0.42), rgba(255, 180, 100, 0.08) 55%, transparent 75%);
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.cabin.reading .cabin-wall::after {
+  opacity: 1;
+}
+
+.sun-patch {
+  position: absolute;
+  z-index: 1;
+  top: 18%;
+  left: 50%;
+  width: calc(var(--win-w) * 2.4);
+  height: calc(var(--win-h) * 1.1);
+  transform: translateX(-12%) skewX(-18deg);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 205, 0.22), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s;
+}
+
+.cabin[data-side="R"] .sun-patch {
+  transform: translateX(-88%) skewX(18deg);
+}
+
+.window {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.window-surround,
+.window-reveal,
+.aperture {
+  transition:
+    width 0.9s var(--ease),
+    height 0.9s var(--ease),
+    padding 0.9s var(--ease),
+    border-radius 0.9s var(--ease);
+}
+
+.window-surround {
+  position: relative;
+  isolation: isolate;
+  padding: var(--frame);
+  border-radius: calc(var(--win-r) + var(--frame) + var(--sill));
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(var(--out-r), var(--out-g), var(--out-b), calc(var(--daylight) * 0.25)), transparent 75%),
+    linear-gradient(160deg, #f1eee7 0%, #d8d3c9 45%, #bdb8ad 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 calc(var(--win-w) * 0.08) calc(var(--win-w) * 0.2) rgba(0, 0, 0, 0.32),
+    inset 0 2px 2px rgba(255, 255, 255, 0.7),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.window-surround::before,
+.window-reveal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--dark-a), var(--dark-b));
+  opacity: var(--dim);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.window-reveal {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  padding: var(--sill);
+  border-radius: calc(var(--win-r) + var(--sill));
+  background: linear-gradient(180deg, #a8a398 0%, #cfcabf 38%, #d9d4ca 70%, #b5b0a5 100%);
+  box-shadow:
+    inset 0 calc(var(--sill) * 0.6) calc(var(--sill) * 1.2) rgba(0, 0, 0, 0.42),
+    inset 0 -3px 8px rgba(255, 255, 255, 0.35),
+    inset 0 0 calc(var(--sill) * 2) rgba(var(--out-r), var(--out-g), var(--out-b), calc(var(--daylight) * 0.45));
+}
+
+.aperture {
+  position: relative;
+  z-index: 2;
+  width: var(--win-w);
+  height: var(--win-h);
+  border-radius: var(--win-r);
+  overflow: hidden;
+  background: #0a1427;
+  transform: translateZ(0);
+  box-shadow: 0 0 0 2px rgba(20, 18, 14, 0.55);
+}
+
+.cesium-host {
+  position: absolute;
+  inset: 0;
+}
+
+.cesium-host .cesium-widget,
+.cesium-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.world-fade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pane-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 calc(var(--win-w) * 0.12) calc(var(--win-w) * 0.015) rgba(0, 0, 0, 0.5),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.reflection {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 26% at 68% 78%, rgba(255, 214, 170, calc(var(--reflect) * 0.1)), transparent 75%),
+    radial-gradient(ellipse 22% 14% at 30% 30%, rgba(255, 230, 200, calc(var(--reflect) * 0.06)), transparent 75%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.035) 66%, rgba(255, 255, 255, 0) 75%);
+}
+
+.frost {
+  position: absolute;
+  inset: 0;
+  opacity: var(--frost);
+  background:
+    radial-gradient(ellipse 85% 22% at 50% 103%, rgba(226, 238, 255, 0.26), transparent 70%),
+    radial-gradient(ellipse 28% 20% at 10% 93%, rgba(226, 238, 255, 0.18), transparent 72%),
+    radial-gradient(ellipse 26% 18% at 90% 95%, rgba(226, 238, 255, 0.16), transparent 72%),
+    radial-gradient(1px 1px at 7px 9px, rgba(240, 248, 255, 0.55), transparent 1.5px),
+    radial-gradient(1px 1px at 17px 4px, rgba(240, 248, 255, 0.4), transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 23px 19px, 29px 13px;
+  mask-image: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.5) 14%, transparent 32%);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.5) 14%, transparent 32%);
+  transition: opacity 3s;
+}
+
+.breather {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.6) 35%, rgba(255, 255, 255, 0.18) 60%, transparent 72%);
+}
+
+.dim-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, #08204f 0%, #0f3474 55%, #081c45 100%);
+  opacity: 0;
+  transition: opacity 4.5s ease;
+}
+
+.shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  z-index: 4;
+  transform: translateY(calc(-100% + 18px));
+  cursor: grab;
+  touch-action: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12)),
+    repeating-linear-gradient(180deg, #ece8df 0px, #ece8df 9px, #dcd7cc 9px, #e5e1d7 11px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+.shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 60%, rgba(255, 236, 200, 0.5), transparent 75%);
+  opacity: calc(var(--daylight) * 0.6);
+  pointer-events: none;
+}
+
+.shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--dark-a), var(--dark-b));
+  opacity: calc(var(--dim) * (1 - var(--daylight) * 0.6));
+  pointer-events: none;
+}
+
+.dragging-shade .shade {
+  cursor: grabbing;
+}
+
+.shade-lip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f4f1ea, #cbc6ba);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.4),
+    0 4px calc(var(--leak) * 22px) calc(var(--leak) * 3px) rgba(255, 238, 206, calc(var(--leak) * 0.7));
+  z-index: 1;
+}
+
+.shade-grip {
+  width: 34%;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.cabin[data-aircraft="b787"] .shade {
+  display: none;
+}
+
+.dim-control {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(14, 18, 30, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  z-index: 3;
+}
+
+.dim-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dim-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dim-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dim-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.4s;
+}
+
+.dim-dots i.on {
+  background: #6fb2ff;
+  box-shadow: 0 0 6px rgba(111, 178, 255, 0.7);
+}
+
+.side-window {
+  position: absolute;
+  top: 48%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.side-window.prev {
+  left: calc(50% - var(--win-w) * 2.3);
+  transform: translate(-50%, -50%) perspective(1000px) rotateY(26deg) scale(0.9);
+}
+
+.side-window.next {
+  left: calc(50% + var(--win-w) * 2.3);
+  transform: translate(-50%, -50%) perspective(1000px) rotateY(-26deg) scale(0.9);
+}
+
+.sw-reveal {
+  position: relative;
+  padding: calc(var(--frame) + var(--sill));
+  border-radius: calc(var(--win-r) + var(--frame) + var(--sill));
+  background:
+    radial-gradient(ellipse at 50% 50%, #c9c4b9 50%, transparent 51%),
+    linear-gradient(160deg, #ebe7df, #bdb8ad);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.16),
+    0 20px 40px rgba(0, 0, 0, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6);
+}
+
+.sw-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--dark-a), var(--dark-b));
+  opacity: calc(var(--dim) * 1.02);
+}
+
+.sw-aperture {
+  width: var(--win-w);
+  height: var(--win-h);
+  border-radius: var(--win-r);
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+.sw-shade {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.14)),
+    repeating-linear-gradient(180deg, #e9e5dc 0px, #e9e5dc 9px, #d9d4c9 9px, #e2ded4 11px);
+  box-shadow: 0 0 calc(var(--daylight) * 30px) rgba(255, 236, 200, calc(var(--daylight) * 0.6)) inset;
+}
+
+.cabin[data-aircraft="b787"] .sw-shade {
+  background: linear-gradient(180deg, #0a1d48, #10306a 60%, #0a1a40);
+  box-shadow: inset 0 0 0 2000px rgba(2, 4, 12, calc((1 - var(--daylight)) * 0.72));
+}
+
+.seat-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26vh;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(3, 4, 8, 0.75), rgba(3, 4, 8, 0));
+}
+
+.credits {
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  z-index: 8;
+  max-width: min(340px, 40vw);
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: right;
+  pointer-events: auto;
+  opacity: 0.75;
+  transition: opacity 0.3s;
+}
+
+.credits:hover {
+  opacity: 1;
+}
+
+.credits * {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+
+.credits a {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.credits img {
+  max-height: 14px;
+  opacity: 0.6;
+  vertical-align: middle;
+}
+
+.credits .cesium-credit-textContainer,
+.credits .cesium-credit-logoContainer {
+  display: inline;
+}
+
+.credits .cesium-credit-expand-link {
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.cabin-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tray {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 16px;
+  background: rgba(12, 16, 28, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  max-width: min(320px, 70vw);
+}
+
+.tray.show {
+  opacity: 1;
+  transform: none;
+}
+
+.tray-plate {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #f3e2c4 0 34%, #e9e6e0 36% 62%, #c9c5bd 64%);
+  flex: none;
+}
+
+.tray-cup {
+  width: 16px;
+  height: 20px;
+  border-radius: 3px 3px 6px 6px;
+  background: linear-gradient(180deg, #f2f0ea, #cfcbc2);
+  margin-left: -8px;
+  align-self: flex-end;
+  flex: none;
+}
+
+.tray-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tray-text small {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.tray-text b {
+  font-size: 13.5px;
+}
+
+.tray-text span {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photo-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #fff;
+  pointer-events: none;
+  animation: flash 0.65s ease-out forwards;
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.flight-strip {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px 9px 13px;
+  border-radius: 14px;
+  background: rgba(10, 14, 26, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  font-size: 12.5px;
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  max-width: calc(100vw - 36px);
+}
+
+.flight-strip b {
+  display: block;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.flight-strip span {
+  color: var(--ink-2);
+}
+
+.controls {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(10, 14, 26, 0.74);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateX(-50%);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  max-width: calc(100vw - 16px);
+}
+
+.cabin.ui-idle .controls,
+.cabin.ui-hidden .controls {
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+}
+
+.cabin.ui-idle .flight-strip,
+.cabin.ui-hidden .flight-strip {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.cabin.ui-idle,
+.cabin.ui-hidden {
+  cursor: none;
+}
+
+.ctl-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ctl-group:last-of-type {
+  border-right: 0;
+}
+
+.speed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 42px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.speed-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.speed-btn.on {
+  background: linear-gradient(180deg, #ffd08f, #ffad5a);
+  color: #2a1606;
+}
+
+.ctl-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 54px;
+  height: 48px;
+  padding: 0 4px;
+  border-radius: 14px;
+  color: var(--ink-2);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.ctl-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ctl-btn.on {
+  color: var(--amber);
+}
+
+.ctl-btn.icon-only {
+  min-width: 40px;
+}
+
+.ctl-label {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.vol-group {
+  gap: 6px;
+  padding-right: 10px;
+}
+
+.menu-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: none;
+  flex-direction: column;
+  min-width: 230px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(14, 19, 34, 0.96);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px var(--line-2);
+}
+
+.menu-pop.open {
+  display: flex;
+  animation: rise 0.25s var(--ease);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.menu-item span {
+  color: var(--ink-2);
+  line-height: 0;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.menu-item.danger,
+.menu-item.danger span {
+  color: #ff9aa4;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--line);
+}
+
+.nap-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(ellipse at 50% 40%, #0b1022, #020309 70%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2s ease,
+    visibility 0s linear 2s;
+  cursor: pointer;
+}
+
+.nap-layer.show {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 2s ease,
+    visibility 0s;
+}
+
+.nap-moon {
+  color: #ffe2a8;
+  filter: drop-shadow(0 0 18px rgba(255, 220, 150, 0.45));
+}
+
+.nap-z {
+  display: flex;
+  gap: 6px;
+  height: 30px;
+  color: var(--ink-2);
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.nap-z span {
+  animation: zfloat 3s ease-in-out infinite;
+}
+
+.nap-z span:nth-child(2) {
+  animation-delay: 0.5s;
+  font-size: 16px;
+}
+
+.nap-z span:nth-child(3) {
+  animation-delay: 1s;
+  font-size: 13px;
+}
+
+@keyframes zfloat {
+  0%,
+  100% {
+    transform: translateY(6px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.nap-time {
+  font-size: 15px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.nap-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .cabin,
+  .cabin[data-aircraft] {
+    --win-h: min(58vh, calc(100vw * 1.15));
+  }
+  .cabin.lean {
+    --win-h: min(84vh, calc(100vw * 1.5));
+  }
+  .side-window {
+    display: none;
+  }
+  .window {
+    top: 40%;
+  }
+}
+
+@media (max-width: 860px), (max-height: 560px) {
+  .ctl-label {
+    display: none;
+  }
+  .ctl-btn {
+    min-width: 40px;
+    height: 40px;
+  }
+  .speed-btn {
+    min-width: 34px;
+    height: 32px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .vol-group input {
+    width: 70px;
+  }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 18px;
+    bottom: 10px;
+    width: calc(100vw - 16px);
+  }
+  .ctl-group {
+    border-right: 0;
+  }
+  .vol-group {
+    display: none;
+  }
+  .flight-strip {
+    top: 10px;
+    left: 10px;
+    font-size: 11.5px;
+  }
+}
